@@ -1,0 +1,14 @@
+AgentFlow builds on Reasonix (DeepSeek-Reasonix), inherited version v0.48,
+commit 1090980, under the MIT License.
+Source: https://github.com/esengine/DeepSeek-Reasonix
+The retained copyright and permission notice is in LICENSE.
+
+The DHGL and Data Service Composition adapters load separately obtained author
+code at pinned revisions. Their source, datasets and model weights are not
+redistributed in this repository. Obtain those dependencies from:
+https://github.com/Felicity155/DHGL
+https://github.com/AdrianoRean/data_service_composition
+Pinned versions and fixed adapter settings: configs/service-baselines.json.
+
+U-Fold is an implementation from the paper with native tool calling and line
+selection. Source: https://aclanthology.org/2026.findings-acl.897/

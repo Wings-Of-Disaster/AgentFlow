@@ -1,0 +1,50 @@
+Service integration
+
+Native tools
+Implement specs(flatten=False), dispatch(name, arguments, nest_flat_args=False)
+and task_success(). dispatch returns complete textual observations and an error
+flag. Successful calls must execute before any result-reference encoding.
+PublicServiceTools implements this interface for the Human Resources artifact.
+
+External author source
+DHGL: https://github.com/Felicity155/DHGL
+Pinned revision: c7b7413c4c83cbab7b54ab71f71fc05d4dcf489e
+Data Service Composition: https://github.com/AdrianoRean/data_service_composition
+Pinned revision: 1a4a0bdf3b3dd9cb13d218484f9791f0c76f2f3d
+Data artifact: https://doi.org/10.5281/zenodo.15002973
+Obtain the author code and artifact separately. The adapters verify inspected
+source and database hashes. No code or model is downloaded during import.
+Install .[services] for native services, or .[baselines] for author-code adapters.
+
+DHGL preserves original prompts, topM=10, max_iter=5, lambda=0.01 and the top-five
+seeds per channel. Supply the original GoogleNews vectors. A single fixed binding
+request connects the plan to executable services; include that request in cost.
+Data Service Composition uses original prompts, parser and uncased BERT parameter
+correction at threshold 0.9. Supply the original local tokenizer and weights.
+U-Fold uses the common backbone for its two folding calls and the service agent.
+Its native-call and JSON line-range adaptations are in service_baselines/ufold.py.
+
+Runners
+python -m agentflow.service_comparison --help
+python -m agentflow.service_sessions --help
+Prepare requires explicit --source, --config and --out paths and makes no API
+requests. Run requires an API key environment variable. Configuration supplies
+explicit task_ids (sessions for persistent runs), variants, row_order, model,
+provider, base_url, api_key_env, output/input limits, per-task/total request limits,
+max_context_tokens, max_result_chars, pricing, timeout_seconds, request_delay_seconds
+and max_cost_usd. max_result_chars is accepted for interface compatibility; the
+controller preserves observations in full. References and answers go only to the
+scorer. Outputs go to caller-selected directories, ignored by Git.
+
+Generated code isolation
+python -m agentflow.service_sandbox --help
+The generated-pipeline executor requires Linux root with chroot/setuid capability,
+libseccomp, local author source and a dedicated runtime directory. It builds a
+read-only public-data runtime, drops to a non-root user, disables network/process
+creation and restricts resources. It never falls back to host code execution.
+This executor is not required for ordinary native tool dispatch.
+
+Optional source integration tests
+Set AGENTFLOW_DATA_SERVICE_SOURCE and AGENTFLOW_DHGL_SOURCE to the local pinned
+checkouts. Set AGENTFLOW_SERVICE_SANDBOX to a dedicated prepared runtime directory
+for Linux isolation tests. Run python -m unittest discover -s tests -v.

@@ -1,0 +1,73 @@
+AgentFlow method specification
+
+Execution
+AgentFlow (controller.py) uses PaperRunner and PaperContext (paper_experiments.py).
+For every model request: prepare context, generate, repair/filter calls, execute
+accepted tools, archive raw records, then append full results or exact references.
+No extra model call is used for local repair or structured memory construction.
+
+L1 / core.py, context.py
+Flatten schemas if leaves > 10 or depth > 2. Preserve arrays and required paths;
+reconstruct dotted arguments at dispatch. Keep instructions and schemas fixed.
+A duplicate result is eligible only after successful dispatch, if its raw text
+is a JSON object with no error field and any ok field is exactly true.
+Match tool name and exact raw result text against an earlier visible full result.
+Use a reference only if it has fewer characters. Preserve call IDs and occurrence
+positions. Execute tools on every accepted call. Observations are not truncated.
+
+L2 / core.py
+Scan assistant and reasoning text for DSML and JSON calls to registered tools.
+Skip scans above 100,000 characters and extract at most four candidates.
+Remove processed DSML spans before JSON scanning. Deduplicate against declared
+calls using tool name and canonical arguments.
+On argument parse failure, remove a trailing comma, complete an unfinished value
+with null where applicable, and close strings/brackets using parser state.
+Replace arguments only when the repaired candidate parses successfully.
+Accept a repeated signature only if it appears fewer than twice in the last eight
+accepted signatures. Only accepted calls advance this window. Reset at user turns.
+
+L3 / context.py, context_memory.py, token_budget.py
+Estimate the full request using a local BPE proxy, protocol overhead, a 5% margin,
+and upward calibration from measured prompt usage. F is the fixed prefix estimate.
+H is the prompt allowance after output reservation; B defaults to 12,000.
+Bh = max(0, min(B, H-F)). Construct candidates when T > min(F+0.8*Bh, H).
+Keep complete interaction groups in prefix P, within min(512, floor(Bh/12)) tokens.
+Keep tail Q within nominal Bh/4, with the full current user turn taking priority.
+Build W' = P + Memory(archive; P,Q) + Expand(Q,archive).
+Memory retains user requests, tool arguments, full results, occurrence positions
+and assistant notes. Repeated standalone assistant notes share content while
+retaining every position. Optionally pool repeated JSON columns/rows. Compare the
+complete plain and pooled candidates, including decoding instructions.
+Expand a retained reference only when its visible full source would be lost.
+Rejected candidates leave the working context unchanged.
+
+Cost and acceptance
+T' estimates W'; P' estimates the retained fixed prefix and P. n = 16.
+C_rebuild = max(0,T'-P') * max(0,p_m-p_h)
+C_save = 16 * max(0,T-T') * p_h
+Gs = T'<=H and T'<=0.9*T and
+     (T'<=F+0.6*Bh or (T'<=F+0.85*Bh and T'<=0.75*T))
+Gh = T>H and T'<T and T'<=H
+Accept if Gh or (Gs and C_save>C_rebuild). Otherwise keep W if T<=H;
+stop before sending a request that cannot fit. Incomplete interaction groups
+are never compacted. No fixed percentage reduction is required for hard recovery.
+
+Recovery and accounting
+A local repair or dispatch error selects the configured recovery model for the
+rest of that user turn. Its default is the base model; reset on the next turn.
+Session cost sums cached input*p_h + uncached input*p_m + output*p_o.
+usage_from_response normalizes prompt_cache_hit_tokens for DeepSeek and
+prompt_tokens_details.cached_tokens for OpenAI-compatible responses.
+RecordingClient includes all auxiliary model requests in the request/cost budget.
+
+Layer variants
+naive          000
+l1_only        100
+l2_only        010
+l3_only        001
+without_l1     011
+without_l2     101
+without_l3     110
+agentflow      111
+With every layer off, retain full history and observations under the same hard
+request gate. A new controller has a fresh conversation; run_turn retains history.

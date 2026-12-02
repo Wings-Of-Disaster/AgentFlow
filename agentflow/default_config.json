@@ -1,0 +1,42 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/v1",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "thinking": "disabled",
+  "max_output_tokens": 1600,
+  "max_requests_per_turn": 12,
+  "max_context_tokens": 12000,
+  "max_result_chars": 4000,
+  "timeout_seconds": 180,
+  "max_cost_usd": 10,
+  "max_requests": 5000,
+  "input_token_ceiling": 20000,
+  "request_delay_seconds": 0.2,
+  "seeds": [
+    17
+  ],
+  "tasks": [
+    "checkout",
+    "order_revision",
+    "constraints",
+    "compensation",
+    "late_revision"
+  ],
+  "configs": [
+    "naive",
+    "agentflow"
+  ],
+  "fault_profile": "none",
+  "pricing": {
+    "model": "deepseek-flash",
+    "cache_hit": 0.003,
+    "cache_miss": 0.15,
+    "output": 0.6,
+    "currency": "USD",
+    "unit": "per_million_tokens",
+    "basis": "Frozen off-peak reference rates used by the paper; replace with rates for your model and account before a live run.",
+    "verified_on": "2026-10-23",
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/"
+  }
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentflow-orchestration"
+version = "0.1.0"
+description = "Reliable LLM service orchestration with lossless context and cache-aware compaction"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["tiktoken==0.14.0"]
+
+[project.optional-dependencies]
+services = ["pandas>=2,<3", "numpy>=1.26,<3"]
+baselines = ["pandas>=2,<3", "numpy>=1.26,<3", "scikit-learn>=1.4,<2", "torch>=2", "transformers==5.2.0", "gensim>=4.3,<5"]
+
+[project.scripts]
+agentflow = "agentflow.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentflow*"]
+
+[tool.setuptools.package-data]
+agentflow = ["default_config.json"]

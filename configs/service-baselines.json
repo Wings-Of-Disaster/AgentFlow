@@ -1,0 +1,61 @@
+{
+  "selected": [
+    "dhgl",
+    "u_fold",
+    "data_service_composition"
+  ],
+  "parameter_search": false,
+  "prompt_optimization": false,
+  "finetuning": false,
+  "model_and_output_caps": "Explicit common experiment settings supplied by caller, not tuned per method",
+  "dhgl": {
+    "source": "https://github.com/Felicity155/DHGL",
+    "commit": "c7b7413c4c83cbab7b54ab71f71fc05d4dcf489e",
+    "embedding": "word2vec-google-news-300",
+    "topM": 10,
+    "max_iter": 5,
+    "lambda_thresh": 0.01,
+    "seeds_per_channel": 5,
+    "length_estimation": "mean action count of nearest five training examples, truncated to int",
+    "temperature": 0.0,
+    "execution_adapter": {
+      "implementation": "agentflow.service_execution.DHGLExecutionAdapter",
+      "result_label": "dhgl_author_with_execution_adapter",
+      "additional_binding_calls": 1,
+      "binding_model": "same as planner",
+      "prompt_search": false,
+      "retry": false,
+      "author_algorithm_component": false,
+      "include_binding_cost": true,
+      "isolated_executor_preflight_required": true
+    }
+  },
+  "u_fold": {
+    "source": "https://aclanthology.org/2026.findings-acl.897/",
+    "trigger": "each new user input",
+    "folding_calls_per_trigger": 2,
+    "backbone": "same as main agent",
+    "temperature": 0.0,
+    "prompts": "short paraphrases of Appendix B, no prompt search",
+    "extraction": "verbatim observation lines selected by model-returned ranges",
+    "agent_interface": "native tool calls in shared service loop",
+    "agentflow_layers": [
+      false,
+      false,
+      false
+    ]
+  },
+  "data_service_composition": {
+    "source": "https://github.com/AdrianoRean/data_service_composition",
+    "commit": "1a4a0bdf3b3dd9cb13d218484f9791f0c76f2f3d",
+    "doi": "10.1109/ICWS67624.2025.00085",
+    "artifact": "https://doi.org/10.5281/zenodo.15002973",
+    "mode": "wo_pipeline_view",
+    "service_selection": "all available services; no ground-truth selection",
+    "evidence": "public benchmark evidence only",
+    "corrector": "author bert-base-uncased correction",
+    "similarity_threshold": 0.9,
+    "temperature": 0.0,
+    "generated_code_execution": "caller supplies the common task executor"
+  }
+}

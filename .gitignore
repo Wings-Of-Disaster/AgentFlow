@@ -1,0 +1,38 @@
+# Credentials and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Local outputs and downloaded dependencies
+/results/
+/artifacts/
+/data/
+/models/
+/upstream/
+/sandbox-runtime/
+*.log
+*.jsonl
+*.csv
+*.sqlite
+*.sqlite3
+*.db
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Python build products
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage
+.pytest_cache/
+
+# Editor state
+.DS_Store
+.idea/
+.vscode/
